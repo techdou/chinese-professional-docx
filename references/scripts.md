@@ -69,7 +69,7 @@ Word COM 后端（Windows）：`EmbedTrueTypeFonts=True` 且不排除系统字�
 
 ## doctor 探测项
 
-除原有的 Python 版本、python-docx/lxml/PyMuPDF、LibreOffice、fontconfig 字体探测外，还报告：`word_com`（pywin32 + 桌面 Word 激活探测，供 `--backend word` 与字体嵌入用）和 `assets_fonts`（skill 自带字体资产清单）。均为只读探测。
+除原有的 Python 版本、python-docx/lxml/PyMuPDF、LibreOffice、fontconfig 字体探测外，还报告 `word_com` 和 `assets_fonts`（skill 自带字体资产清单）。默认仅检查 pywin32 和 Word 注册表项，不启动也不关闭 Word；`detected` 不代表 COM 激活已验证。仅显式运行 `doctor.py --probe-com` 时启动独立的 Word COM 实例并在结束时关闭该实例。
 
 
 ## v1.6 可更新引用与续表

@@ -51,6 +51,8 @@ python scripts/docx_ops.py format-tables 旧稿.docx --all --style three-line --
 python scripts/docx_ops.py audit-bibliography assets/examples/brief-gbt7714-2025.json
 ```
 
+`doctor.py` 默认只检测 pywin32 和 Word 注册表项，不启动 Word。需要验证 COM 能否实际启动时，显式运行 `python scripts/doctor.py --probe-com`。
+
 完整 CLI 与退出码见 [references/scripts.md](references/scripts.md)；审计判定与警告分类见 [references/qa.md](references/qa.md)。
 
 ## 目录结构

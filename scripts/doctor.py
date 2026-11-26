@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only, standard-library preflight. Never installs packages or uses a network."""
+"""Read-only preflight by default. Never installs packages or uses a network."""
 from __future__ import annotations
 import argparse
 import importlib.util
@@ -21,15 +21,31 @@ def available(module: str) -> bool:
         return False
 
 
+def detect_word_com() -> dict:
+    """Check prerequisites without importing COM bindings or starting Word."""
+    if sys.platform != 'win32':
+        return {'status': 'unavailable', 'reason': 'Word COM requires Windows'}
+    if not (available('win32com') and available('pythoncom')):
+        return {'status': 'unavailable', 'reason': 'pywin32 not installed'}
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, r'Word.Application\CLSID') as key:
+            if winreg.QueryValueEx(key, None)[0]:
+                return {'status': 'detected', 'activation': 'not-tested'}
+    except OSError:
+        pass
+    return {'status': 'unavailable', 'reason': 'Word.Application registration not found'}
+
+
 def probe_word_com() -> dict:
-    """Best-effort activation probe of host Word via COM; read-only, always quits."""
+    """Opt-in activation check; quit only the independent instance we created."""
     try:
         import win32com.client  # type: ignore
     except ImportError:
         return {'status': 'unavailable', 'reason': 'pywin32 not installed'}
     word = None
     try:
-        word = win32com.client.Dispatch('Word.Application')
+        word = win32com.client.DispatchEx('Word.Application')
         version = str(word.Version)
         return {'status': 'ready', 'word_version': version}
     except Exception as exc:  # COM errors are opaque strings; type name is enough
@@ -37,7 +53,7 @@ def probe_word_com() -> dict:
     finally:
         if word is not None:
             try:
-                word.Quit()
+                word.Quit(SaveChanges=0)
             except Exception:
                 pass
 
@@ -52,7 +68,7 @@ def probe_fonts_dir(root: Path) -> dict:
                       'and embedding via scripts; never redistribute.'}
 
 
-def check(root: Path = ROOT, require_render: bool = False) -> dict:
+def check(root: Path = ROOT, require_render: bool = False, probe_com: bool = False) -> dict:
     missing = [name for name in REQUIRED if not (root / name).is_file()]
     packages = {name: available(module) for module, name in
                 [('docx', 'python-docx'), ('lxml', 'lxml'), ('fitz', 'PyMuPDF')]}
@@ -82,9 +98,10 @@ def check(root: Path = ROOT, require_render: bool = False) -> dict:
             'document_ops': 'ready' if core else 'blocked',
             'bundled_preview': 'ready' if preview else 'unavailable',
             'libreoffice': office, 'fonts': fonts, 'font_probe': 'fontconfig' if fc else 'not-available',
-            'word_com': probe_word_com(),
+            'word_com': probe_word_com() if probe_com else detect_word_com(),
             'assets_fonts': probe_fonts_dir(root),
-            'network_accessed': False, 'files_modified': False, 'host_discovery': 'not-tested',
+            'network_accessed': False, 'files_modified': None if probe_com else False,
+            'host_discovery': 'not-tested',
             'next_action': 'Run the selected document route; inspect font substitutions before visual QA.' if core
                 else 'Use a prepared Python environment; install scripts/requirements.txt only with authorization.',
             'notice': 'Font lookup and filesystem checks do not prove actual Word/WPS rendering or client activation.'}
@@ -93,8 +110,9 @@ def check(root: Path = ROOT, require_render: bool = False) -> dict:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--require-render', action='store_true', help='Require the bundled preview backend, not a host renderer.')
+    p.add_argument('--probe-com', action='store_true', help='Start and quit a separate Word COM instance (Windows only).')
     a = p.parse_args()
-    report = check(require_render=a.require_render)
+    report = check(require_render=a.require_render, probe_com=a.probe_com)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report['status'] == 'ready' else 2
 

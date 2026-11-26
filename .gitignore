@@ -38,3 +38,31 @@ agents/
 # ===== 内部开发状态文档（不纳入版本控制）=====
 docs/development-plan-*.md
 docs/iteration-plan.md
+
+# ── 私密信息与 API 密钥 ──
+*.env
+!.env.example
+*secret*.json
+*token*.json
+*cookies*.json
+
+# ── 本地工具与构建缓存 ──
+.claude/
+.codex/
+.gemini/
+.cursor/
+.zcode/
+.pi/
+node_modules/
+*.pyc
+build/
+
+# ── 内部文档与开发状态 ──
+devlog/
+NOTES.md
+*-private.md
+*.bak
+*.bak-*
+*.tmp
+archive/
+state/

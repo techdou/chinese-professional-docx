@@ -1,5 +1,20 @@
 # chinese-professional-docx
 
+<!-- techdou-show:begin -->
+
+![Chinese Professional DOCX — 把材料排成可编辑的中文 Word](.github/readme/techdou-show.webp)
+
+为中文及中英混排的 Word 文档统一正文缩进、标题编号和表格样式，也能检查并修复旧稿的版式。
+
+[竞赛文档样例](assets/examples/competition.docx)
+
+**可以这样问**
+
+> 请按我提供的学校模板检查论文的正文缩进和标题编号，把修好的稿子另存为 Word 文件。
+
+<!-- techdou-show:end -->
+
+
 中文/中英混排 Word（DOCX/DOTX）制作、排版、审计与修复的 Agent Skill。默认中国正式文档通行的黑白学术排版：正文首行缩进 2 字符、宋体 + Times New Roman 混排、Word 原生三级标题编号、浅灰代码底纹、三线表，并提供 GB/T 7714—2025 参考文献著录与图表公式交叉引用。
 
 [English](README.en.md)
